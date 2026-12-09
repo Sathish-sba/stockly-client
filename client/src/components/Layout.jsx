@@ -1,4 +1,4 @@
-import { Link, NavLink, Outlet } from 'react-router-dom'
+import { Outlet } from 'react-router-dom'
 import {
   AlertTriangle,
   Boxes,
@@ -13,6 +13,7 @@ import toast from 'react-hot-toast'
 import { useAuth } from '../context/AuthContext'
 import { useInventory } from '../context/InventoryContext'
 import Footer from './Footer'
+import { RouteLink as Link, RouteNavLink as NavLink } from './RouteLinks'
 
 const navClass = ({ isActive }) =>
   `inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${

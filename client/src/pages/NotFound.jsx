@@ -1,5 +1,5 @@
-import { Link } from 'react-router-dom'
 import { SearchX } from 'lucide-react'
+import { RouteLink as Link } from '../components/RouteLinks'
 
 export default function NotFound({
   title = 'Page not found',

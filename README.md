@@ -53,7 +53,7 @@ A retail inventory application built with React, Express, Node.js, and MongoDB. 
 - Create, view, update, and delete products with validated name, description, category, price, quantity, and optional image.
 - Search by product name and filter by category; search and filters are reflected in the URL.
 - Dashboard totals for products and units, plus low-stock and out-of-stock counts. Stock below 5 is highlighted.
-- Direct product URLs, browser history navigation, page refresh support, and a not-found page.
+- Direct product URLs and page refresh support. In-app navigation keeps the dashboard as the back destination, and invalid URLs show a not-found page.
 - Local storage cache and an offline operation queue. Pending changes are retried automatically when connectivity returns.
 - Conflict review when a product changed or was deleted on the server while local edits were pending. The employee can keep the local version or use the server version.
 - A single admin login. Product API routes require a signed admin token; there is no user registration or separate user login.

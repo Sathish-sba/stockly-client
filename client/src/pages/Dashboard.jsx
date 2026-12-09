@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
-import { Link } from 'react-router-dom'
 import { AlertTriangle, IndianRupee, Layers, Package, PackageX, Pencil, Plus } from 'lucide-react'
 import { useInventory } from '../context/InventoryContext'
+import { RouteLink as Link } from '../components/RouteLinks'
 import { LOW_STOCK_THRESHOLD, formatPrice } from '../lib/format'
 import StockBadge from '../components/StockBadge'
 import ErrorState from '../components/ErrorState'

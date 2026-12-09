@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
-import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
+import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, Save } from 'lucide-react'
 import { useInventory } from '../context/InventoryContext'
+import { RouteLink as Link } from '../components/RouteLinks'
 import { DEFAULT_CATEGORIES } from '../lib/format'
 import { productImages, sampleProducts } from '../lib/productImages'
 import ProductImage from '../components/ProductImage'
@@ -104,10 +105,10 @@ function ProductForm({ initial, isEdit, productId }) {
     try {
       if (isEdit) {
         const ok = await updateProduct(productId, values)
-        if (ok) navigate(`/products/${productId}`)
+        if (ok) navigate(`/products/${productId}`, { replace: true })
       } else {
         await addProduct(values)
-        navigate('/products')
+        navigate('/products', { replace: true })
       }
     } finally {
       setSaving(false)
