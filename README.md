@@ -16,11 +16,16 @@ A retail inventory application built with React, Express, Node.js, and MongoDB. 
    MONGODB_DB=inventory_management
    PORT=3000
    CLIENT_ORIGIN=http://localhost:5173
+   SELLER_EMAIL=admin@example.com
+   SELLER_PASSWORD=replace-with-a-strong-password
+   JWT_SECRET=replace-with-at-least-32-random-characters
    # Optional: use only if your default DNS resolver cannot resolve Atlas SRV records.
    # DNS_SERVERS=1.1.1.1,8.8.8.8
    ```
 
-   For Atlas, set `MONGODB_URI` to your connection string. Keep credentials private and do not commit `.env`.
+   Set the admin credentials and JWT secret only on the server. Keep all credentials private and do not commit `.env`.
+   The password is not prefilled in the browser because frontend values are visible to visitors.
+   For Atlas, set `MONGODB_URI` to your connection string.
    If startup reports `querySrv ECONNREFUSED`, your DNS resolver or network is refusing the Atlas SRV lookup. First check network/DNS access; if permitted, uncomment `DNS_SERVERS` and use resolvers reachable from your network. Alternatively, copy the standard (non-SRV) connection string from Atlas and put it in `MONGODB_URI`.
 
 2. Install and start the backend:
@@ -51,6 +56,7 @@ A retail inventory application built with React, Express, Node.js, and MongoDB. 
 - Direct product URLs, browser history navigation, page refresh support, and a not-found page.
 - Local storage cache and an offline operation queue. Pending changes are retried automatically when connectivity returns.
 - Conflict review when a product changed or was deleted on the server while local edits were pending. The employee can keep the local version or use the server version.
+- A single admin login. Product API routes require a signed admin token; there is no user registration or separate user login.
 
 ## Architecture
 
@@ -63,10 +69,13 @@ A retail inventory application built with React, Express, Node.js, and MongoDB. 
 
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
+| POST | `/api/admin/login` | Sign in as the configured administrator |
 | GET | `/api/products` | List products |
 | POST | `/api/products` | Add a product |
 | GET | `/api/products/:id` | Get a product |
 | PUT | `/api/products/:id` | Update a product |
 | DELETE | `/api/products/:id` | Delete a product |
+
+All `/api/products` routes require the admin token returned by the login endpoint.
 
 Run frontend checks from `client/` with `npm run lint` and `npm run build`.

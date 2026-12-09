@@ -1,12 +1,16 @@
 import { Link, NavLink, Outlet } from 'react-router-dom'
-import {AlertTriangle,
+import {
+  AlertTriangle,
   Boxes,
   LayoutDashboard,
+  LogOut,
   Package,
   RefreshCw,
   Wifi,
   WifiOff,
 } from 'lucide-react'
+import toast from 'react-hot-toast'
+import { useAuth } from '../context/AuthContext'
 import { useInventory } from '../context/InventoryContext'
 import Footer from './Footer'
 
@@ -34,6 +38,7 @@ function Banner({ tone, icon: Icon, children }) {
 
 export default function Layout() {
   const { online, syncing, pendingCount, conflicts, syncNow } = useInventory()
+  const { logout } = useAuth()
   const attention = pendingCount + conflicts.length
 
   return (
@@ -72,14 +77,27 @@ export default function Layout() {
             </NavLink>
           </nav>
 
-          <span
-            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
-              online ? 'bg-emerald-50 text-emerald-800' : 'bg-amber-50 text-amber-800'
-            }`}
-          >
-            {online ? <Wifi className="h-3.5 w-3.5" /> : <WifiOff className="h-3.5 w-3.5" />}
-            {online ? 'Online' : 'Offline'}
-          </span>
+          <div className="flex items-center justify-self-end gap-2">
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
+                online ? 'bg-emerald-50 text-emerald-800' : 'bg-amber-50 text-amber-800'
+              }`}
+            >
+              {online ? <Wifi className="h-3.5 w-3.5" /> : <WifiOff className="h-3.5 w-3.5" />}
+              {online ? 'Online' : 'Offline'}
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                logout()
+                toast.success('Logged out')
+              }}
+              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              Logout
+            </button>
+          </div>
         </div>
       </header>
 

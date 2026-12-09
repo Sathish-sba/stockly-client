@@ -1,5 +1,15 @@
-const BASE = (import.meta.env.VITE_API_URL || 'http://localhost:3000/api').replace(/\/+$/, '')
+const DEFAULT_API_BASE = import.meta.env.DEV
+  ? 'http://localhost:3000/api'
+  : 'https://stockly-i6hn.onrender.com/api'
+const configuredApiBase = import.meta.env.VITE_API_URL
+const isLocalApiBase = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(?:\/|$)/i.test(
+  configuredApiBase || ''
+)
+const API_BASE =
+  import.meta.env.PROD && isLocalApiBase ? DEFAULT_API_BASE : configuredApiBase || DEFAULT_API_BASE
+const BASE = API_BASE.replace(/\/+$/, '')
 const TIMEOUT_MS = 8000
+const ADMIN_TOKEN_KEY = 'stockly_admin_token'
 
 export class ApiError extends Error {
   constructor(message, { status = 0, isNetwork = false } = {}) {
@@ -10,15 +20,22 @@ export class ApiError extends Error {
   }
 }
 
+export const getAdminToken = () => sessionStorage.getItem(ADMIN_TOKEN_KEY)
+export const clearAdminToken = () => sessionStorage.removeItem(ADMIN_TOKEN_KEY)
+
 async function request(path, { method = 'GET', body } = {}) {
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS)
+
+  const headers = new Headers(body ? { 'Content-Type': 'application/json' } : undefined)
+  const token = getAdminToken()
+  if (token && path !== '/admin/login') headers.set('Authorization', `Bearer ${token}`)
 
   let res
   try {
     res = await fetch(`${BASE}${path}`, {
       method,
-      headers: body ? { 'Content-Type': 'application/json' } : undefined,
+      headers,
       body: body ? JSON.stringify(body) : undefined,
       signal: controller.signal,
     })
@@ -49,6 +66,10 @@ async function request(path, { method = 'GET', body } = {}) {
 
   if (!res.ok) {
     const message = payload?.message || payload?.error || `Request failed (${res.status})`
+    if (res.status === 401 && path !== '/admin/login') {
+      clearAdminToken()
+      window.dispatchEvent(new Event('stockly:auth-expired'))
+    }
     throw new ApiError(message, { status: res.status })
   }
   return payload
@@ -77,6 +98,12 @@ const toList = (payload) => {
 const toOne = (payload) => normalize(unwrap(payload, ['data', 'product']))
 
 const enc = encodeURIComponent
+
+export const loginAdmin = async (email, password) => {
+  const response = await request('/admin/login', { method: 'POST', body: { email, password } })
+  if (!response?.token) throw new ApiError('The server did not return an admin session')
+  sessionStorage.setItem(ADMIN_TOKEN_KEY, response.token)
+}
 
 export const getProducts = async () => toList(await request('/products'))
 
