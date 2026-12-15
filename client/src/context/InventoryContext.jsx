@@ -444,7 +444,6 @@ export function InventoryProvider({ children }) {
   return <InventoryContext.Provider value={value}>{children}</InventoryContext.Provider>
 }
 
-// eslint-disable-next-line react-refresh/only-export-components
 export function useInventory() {
   const ctx = useContext(InventoryContext)
   if (!ctx) throw new Error('useInventory must be used inside <InventoryProvider>')

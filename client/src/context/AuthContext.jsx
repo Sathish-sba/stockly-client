@@ -1,10 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
-import { clearAdminToken, getAdminToken, loginAdmin } from '../lib/api'
+import { getToken, loginAdmin, logoutAdmin } from '../lib/api'
 
 const AuthContext = createContext(null)
 
 export function AuthProvider({ children }) {
-  const [authenticated, setAuthenticated] = useState(() => Boolean(getAdminToken()))
+  const [authenticated, setAuthenticated] = useState(() => Boolean(getToken()))
 
   const login = useCallback(async (email, password) => {
     await loginAdmin(email, password)
@@ -12,7 +12,7 @@ export function AuthProvider({ children }) {
   }, [])
 
   const logout = useCallback(() => {
-    clearAdminToken()
+    logoutAdmin()
     setAuthenticated(false)
   }, [])
 

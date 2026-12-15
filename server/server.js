@@ -3,6 +3,7 @@ import cors from 'cors'
 import dotenv from 'dotenv'
 import { fileURLToPath } from 'node:url'
 import connectDB from './configs/db.js'
+import connectCloudinary from './configs/cloudinary.js'
 import adminRouter from './routes/AdminRoute.js'
 import productRouter from './routes/ProductRoute.js'
 import requireAdmin from './middleware/requireAdmin.js'
@@ -17,6 +18,7 @@ const clientOrigins = [
   ...(process.env.CLIENT_ORIGIN || '').split(',').map((origin) => origin.trim()).filter(Boolean),
 ]
 
+connectCloudinary()
 await connectDB()
 
 app.use(cors({ origin: clientOrigins }))

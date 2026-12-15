@@ -39,15 +39,10 @@ export default function AdminLogin() {
             <label htmlFor="admin-email" className="mb-1 block text-sm font-medium text-slate-700">
               Email
             </label>
-            <input
-              id="admin-email"
-              type="email"
-              autoComplete="username"
-              required
+            <input id="admin-email" type="email" autoComplete="username" required
               value={email}
               onChange={(event) => setEmail(event.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
-            />
+              className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"/>
           </div>
 
           <div>
@@ -67,8 +62,7 @@ export default function AdminLogin() {
                 onChange={(event) => setPassword(event.target.value)}
                 className="w-full rounded-lg border border-slate-300 px-3 py-2.5 pr-11 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
               />
-              <button
-                type="button"
+              <button type="button"
                 onClick={() => setShowPassword((visible) => !visible)}
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
                 className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-500 hover:text-slate-800"
@@ -81,8 +75,7 @@ export default function AdminLogin() {
           <button
             type="submit"
             disabled={submitting}
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-indigo-800 disabled:opacity-60"
-          >
+            className="flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-indigo-800 disabled:opacity-60">
             {submitting ? (
               <LoaderCircle className="h-4 w-4 animate-spin" />
             ) : (

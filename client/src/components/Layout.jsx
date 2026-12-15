@@ -1,14 +1,5 @@
 import { Outlet } from 'react-router-dom'
-import {
-  AlertTriangle,
-  Boxes,
-  LayoutDashboard,
-  LogOut,
-  Package,
-  RefreshCw,
-  Wifi,
-  WifiOff,
-} from 'lucide-react'
+import {AlertTriangle, Boxes, LayoutDashboard, LogOut, Package, RefreshCw,Wifi,WifiOff,} from 'lucide-react'
 import toast from 'react-hot-toast'
 import { useAuth } from '../context/AuthContext'
 import { useInventory } from '../context/InventoryContext'
@@ -48,7 +39,7 @@ export default function Layout() {
         <div className="mx-auto grid max-w-6xl grid-cols-[1fr_auto] items-center gap-y-3 px-3 py-3 sm:px-6 md:flex md:justify-between md:gap-x-6">
           <Link to="/" className="flex items-center gap-3">
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-700 text-white">
-              <Boxes className="h-5 w-5" />
+              <Boxes className="h-5 w-5"/>
             </span>
             <span>
               <span className="block text-base font-semibold leading-tight text-slate-900">Stockly</span>
@@ -58,10 +49,8 @@ export default function Layout() {
             </span>
           </Link>
 
-          <nav
-            aria-label="Main navigation"
-            className="-mx-3 col-span-2 flex min-w-0 items-center gap-1 overflow-x-auto px-3 pb-0.5 sm:-mx-6 sm:px-6 md:mx-0 md:ml-auto md:flex-none md:overflow-visible md:px-0 md:pb-0"
-          >
+          <nav aria-label="Main navigation"
+            className="-mx-3 col-span-2 flex min-w-0 items-center gap-1 overflow-x-auto px-3 pb-0.5 sm:-mx-6 sm:px-6 md:mx-0 md:ml-auto md:flex-none md:overflow-visible md:px-0 md:pb-0">
             <NavLink to="/" end className={navClass}>
               <LayoutDashboard className="h-4 w-4" /> Dashboard
             </NavLink>
@@ -82,20 +71,17 @@ export default function Layout() {
             <span
               className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
                 online ? 'bg-emerald-50 text-emerald-800' : 'bg-amber-50 text-amber-800'
-              }`}
-            >
+              }`}>
               {online ? <Wifi className="h-3.5 w-3.5" /> : <WifiOff className="h-3.5 w-3.5" />}
               {online ? 'Online' : 'Offline'}
             </span>
-            <button
-              type="button"
+            <button type="button" 
               onClick={() => {
                 logout()
                 toast.success('Logged out')
               }}
-              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900"
-            >
-              <LogOut className="h-3.5 w-3.5" />
+              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900">
+              <LogOut className="h-3.5 w-3.5"/>
               Logout
             </button>
           </div>
@@ -137,9 +123,9 @@ export default function Layout() {
       )}
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-3 py-6 sm:px-6 sm:py-9">
-        <Outlet />
+        <Outlet/>
       </main>
-      <Footer />
+      <Footer/>
     </div>
   )
 }

@@ -19,9 +19,7 @@ const currency = new Intl.NumberFormat('en-IN', {
 })
 
 export const formatPrice = (value) => currency.format(Number(value) || 0)
-
 export const isLowStock = (product) => Number(product.quantity) < LOW_STOCK_THRESHOLD
-
 export const formatDateTime = (value) => {
   if (!value) return '—'
   const d = new Date(value)

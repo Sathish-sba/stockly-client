@@ -1,130 +1,144 @@
-const DEFAULT_API_BASE = import.meta.env.DEV
+
+import axios from 'axios';
+
+// Backend URL
+const API_URL = import.meta.env.DEV
   ? 'http://localhost:3000/api'
-  : 'https://stockly-i6hn.onrender.com/api'
-const configuredApiBase = import.meta.env.VITE_API_URL
-const isLocalApiBase = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(?:\/|$)/i.test(
-  configuredApiBase || ''
-)
-const API_BASE =
-  import.meta.env.PROD && isLocalApiBase ? DEFAULT_API_BASE : configuredApiBase || DEFAULT_API_BASE
-const BASE = API_BASE.replace(/\/+$/, '')
-const TIMEOUT_MS = 8000
-const ADMIN_TOKEN_KEY = 'stockly_admin_token'
+  : 'https://stockly-i6hn.onrender.com/api';
 
-export class ApiError extends Error {
-  constructor(message, { status = 0, isNetwork = false } = {}) {
-    super(message)
-    this.name = 'ApiError'
-    this.status = status
-    this.isNetwork = isNetwork
+// Axios instance
+const api = axios.create({
+  baseURL: API_URL,
+});
+
+// Get admin token
+export const getToken = () => {
+  return sessionStorage.getItem('stockly_admin_token');
+};
+
+// Attach token automatically
+api.interceptors.request.use((config) => {
+  const token = getToken();
+
+  if (token && !config.url.includes('/admin/login')) {
+    config.headers.Authorization = `Bearer ${token}`;
   }
-}
+  return config;
+});
 
-export const getAdminToken = () => sessionStorage.getItem(ADMIN_TOKEN_KEY)
-export const clearAdminToken = () => sessionStorage.removeItem(ADMIN_TOKEN_KEY)
-
-async function request(path, { method = 'GET', body } = {}) {
-  const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS)
-
-  const headers = new Headers(body ? { 'Content-Type': 'application/json' } : undefined)
-  const token = getAdminToken()
-  if (token && path !== '/admin/login') headers.set('Authorization', `Bearer ${token}`)
-
-  let res
-  try {
-    res = await fetch(`${BASE}${path}`, {
-      method,
-      headers,
-      body: body ? JSON.stringify(body) : undefined,
-      signal: controller.signal,
-    })
-  } catch (err) {
-    throw new ApiError(
-      err.name === 'AbortError' ? 'The server took too long to respond' : 'Cannot reach the server',
-      { isNetwork: true }
-    )
-  } finally {
-    clearTimeout(timer)
-  }
-
-  let text = ''
-  try {
-    text = await res.text()
-  } catch {
-    throw new ApiError('Connection lost while reading the response', { isNetwork: true })
-  }
-
-  let payload = null
-  if (text) {
-    try {
-      payload = JSON.parse(text)
-    } catch {
-      /* non-JSON body */
-    }
-  }
-
-  if (!res.ok) {
-    const message = payload?.message || payload?.error || `Request failed (${res.status})`
-    if (res.status === 401 && path !== '/admin/login') {
-      clearAdminToken()
-      window.dispatchEvent(new Event('stockly:auth-expired'))
-    }
-    throw new ApiError(message, { status: res.status })
-  }
-  return payload
-}
-
-// The backend may answer with a bare object/array or wrap it ({ data }, { products }, { product }).
-const unwrap = (payload, keys) => {
-  if (payload && typeof payload === 'object' && !Array.isArray(payload)) {
-    for (const key of keys) if (payload[key] !== undefined) return payload[key]
-  }
-  return payload
-}
-
-const normalize = (p) => {
-  if (!p || typeof p !== 'object') return null
-  const id = p._id ?? p.id
-  if (id === undefined || id === null) return null
-  return { ...p, _id: String(id), price: Number(p.price), quantity: Number(p.quantity) }
-}
-
-const toList = (payload) => {
-  const value = unwrap(payload, ['data', 'products', 'items'])
-  return Array.isArray(value) ? value.map(normalize).filter(Boolean) : []
-}
-
-const toOne = (payload) => normalize(unwrap(payload, ['data', 'product']))
-
-const enc = encodeURIComponent
-
+// Admin Login
 export const loginAdmin = async (email, password) => {
-  const response = await request('/admin/login', { method: 'POST', body: { email, password } })
-  if (!response?.token) throw new ApiError('The server did not return an admin session')
-  sessionStorage.setItem(ADMIN_TOKEN_KEY, response.token)
+  try {
+    const { data } = await api.post('/admin/login', {
+      email,
+      password,
+    });
+    if (!data.token) {
+      throw new Error('Admin token not received');
+    }
+    sessionStorage.setItem('stockly_admin_token', data.token);
+    return data;
+
+  } catch (error) {
+    console.log('Login Error:', error.message);
+    throw error;
+  }
+};
+
+const normalizeProduct = (product) => {
+  if (!product || typeof product !== 'object') return null
+  const id = product._id ?? product.id
+  if (id === undefined || id === null) return null
+  return {
+    ...product,
+    _id: String(id),
+    price: Number(product.price),
+    quantity: Number(product.quantity),
+  }
 }
 
-export const getProducts = async () => toList(await request('/products'))
+const productFromResponse = (payload) =>
+  normalizeProduct(payload?.product ?? payload?.data?.product ?? payload?.data ?? payload)
 
-export const getProduct = async (id) => {
-  const product = toOne(await request(`/products/${enc(id)}`))
-  if (!product) throw new ApiError('Unexpected response from the server')
-  return product
+const productsFromResponse = (payload) => {
+  const products = payload?.products ?? payload?.data?.products ?? payload?.data ?? payload
+  return Array.isArray(products) ? products.map(normalizeProduct).filter(Boolean) : []
 }
 
-export const createProduct = async (data) => {
-  const product = toOne(await request('/products', { method: 'POST', body: data }))
-  if (!product) throw new ApiError('The server did not return the created product')
-  return product
-}
+// Get all products
+export const getProducts = async () => {
+  try {
+    const { data } = await api.get('/products');
+    return productsFromResponse(data);
+  } catch (error) {
+    console.log(error.message);
+    throw error;
+  }
+};
 
-export const updateProduct = async (id, data) => {
-  const payload = await request(`/products/${enc(id)}`, { method: 'PUT', body: data })
-  return toOne(payload) ?? getProduct(id)
-}
+// Get single product
+export const getProduct = async (_id) => {
+  try {
+    const { data } = await api.get(`/products/${_id}`);
+    const product = productFromResponse(data)
+    if (!product) throw new Error('Unexpected response from the server')
+    return product
+  } catch (error) {
+    console.log('Get Product Error:', error.response?.data?.message || error.message);
+    throw error;
+  }
+};
 
-export const deleteProduct = async (id) => {
-  await request(`/products/${enc(id)}`, { method: 'DELETE' })
-  return true
-}
+// Create product
+export const createProduct = async (product) => {
+  try {
+    const { data } = await api.post('/products', product);
+    const created = productFromResponse(data)
+    if (!created) throw new Error('The server did not return the created product')
+    return created
+  } catch (error) {
+    console.log('Create Product Error:', error.response?.data?.message || error.message);
+    throw error;
+  }
+};
+
+// Upload product image
+export const uploadProductImage = async (file) => {
+  try {
+    const formData = new FormData();
+    formData.append('image', file);
+    const { data } = await api.post('/products/upload-image', formData);
+    return data.imageUrl;
+  } catch (error) {
+    console.log('Image Upload Error:', error.response?.data?.message || error.message);
+    throw error;
+  }
+};
+
+// Update product
+export const updateProduct = async (_id, product) => {
+  try {
+    const { data } = await api.put(`/products/${_id}`, product);
+    const updated = productFromResponse(data)
+    return updated || getProduct(_id)
+  } catch (error) {
+    console.log('Update Product Error:', error.response?.data?.message || error.message);
+    throw error;
+  }
+};
+
+// Delete product
+export const deleteProduct = async (_id) => {
+  try {
+    const { data } = await api.delete(`/products/${_id}`);
+    return data;
+  } catch (error) {
+    console.log('Delete Product Error:', error.response?.data?.message || error.message);
+    throw error;
+  }
+};
+
+// Admin Logout
+export const logoutAdmin = () => {
+  sessionStorage.removeItem('stockly_admin_token');
+};
