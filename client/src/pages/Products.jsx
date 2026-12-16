@@ -54,7 +54,7 @@ export default function Products() {
     setToDelete(null)
   }
 
-  // Adds every sample product (some with low stock on purpose) in one go.
+  // Adds every sample product(some with low stock on purpose) in one go.
   const loadSamples = async () => {
     for (const [i, s] of sampleProducts.entries()) {
       await addProduct(
