@@ -24,7 +24,6 @@ function validationMessage(error) {
     .map((item) => item.message)
     .join('. ')
 }
-
 router.get('/', async (_req, res) => {
   const products = await Product.find().sort({ name: 1 })
   res.json({ products })
@@ -131,5 +130,4 @@ router.delete('/:id', async (req, res) => {
   if (!product) return res.status(404).json({ message: 'Product not found' })
   res.json({ message: 'Product deleted successfully' })
 })
-
 export default router
